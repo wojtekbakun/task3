@@ -1,5 +1,6 @@
 from project import db, app
-import re
+from sqlalchemy.orm import validates
+from project.books.validators import validate_text, validate_int
 
 
 # Book model
@@ -8,7 +9,7 @@ class Book(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(64), unique=True, index=True)
     author = db.Column(db.String(64))
-    year_published = db.Column(db.Integer) 
+    year_published = db.Column(db.Integer)
     book_type = db.Column(db.String(20))
     status = db.Column(db.String(20), default='available')
 
@@ -18,6 +19,14 @@ class Book(db.Model):
         self.year_published = year_published
         self.book_type = book_type
         self.status = status
+
+    @validates('name', 'author')
+    def validate_name_author(self, key, value):
+        return validate_text(key, value)
+
+    @validates('year_published')
+    def validate_year(self, key, value):
+        return validate_int(key, value, 0, 2100)
 
     def __repr__(self):
         return f"Book(ID: {self.id}, Name: {self.name}, Author: {self.author}, Year Published: {self.year_published}, Type: {self.book_type}, Status: {self.status})"
